@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You Are Mine</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rose-deep: #7a1f3d;
+    --rose-mid: #b23a5e;
+    --blush: #ffd9e3;
+    --cream: #fff5f2;
+    --gold: #e8b84b;
+    --ink: #3a1220;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html, body{
+    height:100%;
+    width:100%;
+    overflow:hidden;
+    background: radial-gradient(circle at 30% 20%, #ffe0e9 0%, #ffc2d6 35%, #e88aa8 70%, var(--rose-deep) 100%);
+    font-family:'Poppins', sans-serif;
+    color: var(--ink);
+  }
+
+  /* floating background hearts */
+  .bg-hearts{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:1;
+    overflow:hidden;
+  }
+  .bg-heart{
+    position:absolute;
+    bottom:-10%;
+    font-size: 22px;
+    opacity:0.55;
+    animation: floatUp linear infinite;
+    filter: drop-shadow(0 2px 4px rgba(122,31,61,0.25));
+  }
+  @keyframes floatUp{
+    0%{ transform: translateY(0) rotate(0deg); opacity:0; }
+    10%{ opacity:0.6; }
+    90%{ opacity:0.5; }
+    100%{ transform: translateY(-115vh) rotate(360deg); opacity:0; }
+  }
+
+  .stage{
+    position:relative;
+    z-index:2;
+    height:100vh;
+    width:100vw;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  /* ---------- ASK SCREEN ---------- */
+  .card{
+    position:relative;
+    background: rgba(255, 250, 248, 0.85);
+    backdrop-filter: blur(6px);
+    border-radius: 28px;
+    padding: 56px 44px 64px;
+    max-width: 440px;
+    width: 88vw;
+    text-align:center;
+    box-shadow: 0 25px 60px rgba(122,31,61,0.35), 0 0 0 1px rgba(255,255,255,0.6) inset;
+    transition: opacity .5s ease, transform .5s ease;
+  }
+
+  .card.hidden{
+    opacity:0;
+    transform: scale(0.9);
+    pointer-events:none;
+  }
+
+  .eyebrow{
+    font-size:13px;
+    letter-spacing: 3px;
+    text-transform:uppercase;
+    color: var(--rose-mid);
+    font-weight:600;
+    margin-bottom: 14px;
+  }
+
+  .headline{
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    font-weight:700;
+    font-size: 44px;
+    line-height: 1.15;
+    color: var(--rose-deep);
+    margin-bottom: 10px;
+  }
+
+  .sub{
+    font-size:15px;
+    color:#8a4a5c;
+    margin-bottom: 38px;
+  }
+
+  .btn-row{
+    position:relative;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap: 22px;
+    min-height: 64px;
+  }
+
+  button{
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size: 17px;
+    border:none;
+    border-radius: 50px;
+    padding: 15px 38px;
+    cursor:pointer;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+
+  #yesBtn{
+    background: linear-gradient(135deg, var(--rose-mid), var(--rose-deep));
+    color:#fff;
+    box-shadow: 0 10px 22px rgba(178,58,94,0.45);
+  }
+  #yesBtn:hover{ transform: translateY(-2px) scale(1.04); }
+
+  #noBtn{
+    background: #fff;
+    color: var(--rose-mid);
+    border: 2px solid var(--blush);
+    position: relative;
+    transition: transform .12s ease-out, left .18s ease, top .18s ease;
+  }
+
+  #noBtn.escaped{
+    position: fixed;
+  }
+
+  .hint{
+    margin-top: 22px;
+    font-size: 12.5px;
+    color:#b07687;
+    font-style:italic;
+  }
+
+  /* ---------- YES / CELEBRATION SCREEN ---------- */
+  .celebration{
+    position:fixed;
+    inset:0;
+    z-index:5;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .8s ease;
+    background: radial-gradient(circle at 50% 30%, #ffe6ee 0%, #ffb6ce 40%, #d94f79 80%, var(--rose-deep) 100%);
+  }
+  .celebration.show{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  .big-heart{
+    font-size: 64px;
+    animation: pulse 1.2s ease-in-out infinite;
+    margin-bottom: 18px;
+    filter: drop-shadow(0 8px 18px rgba(122,31,61,0.4));
+  }
+  @keyframes pulse{
+    0%,100%{ transform: scale(1); }
+    50%{ transform: scale(1.18); }
+  }
+
+  .love-text{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-style: italic;
+    font-size: clamp(30px, 6vw, 56px);
+    color: #fff;
+    text-shadow: 0 6px 24px rgba(122,31,61,0.5);
+    padding: 0 20px;
+    line-height:1.25;
+    max-width: 720px;
+  }
+
+  .love-sub{
+    margin-top: 18px;
+    font-family:'Poppins', sans-serif;
+    font-size: 18px;
+    color: #ffe9f0;
+    letter-spacing: 0.5px;
+  }
+
+  .emoji-row{
+    margin-top: 22px;
+    font-size: 34px;
+    letter-spacing: 8px;
+  }
+
+  /* confetti hearts burst */
+  .burst{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:4;
+    overflow:hidden;
+  }
+  .burst span{
+    position:absolute;
+    top:-8%;
+    font-size: 20px;
+    animation: fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform: translateY(112vh) rotate(400deg); opacity:0.2; }
+  }
+
+  @media (max-width: 480px){
+    .headline{ font-size: 34px; }
+    .card{ padding: 44px 26px 52px; }
+  }
+
+  /* ---------- GIFTS SCENE ---------- */
+  .gifts-scene{
+    position:fixed;
+    inset:0;
+    z-index:6;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    overflow-y:auto;
+    padding: 60px 20px 80px;
+    text-align:center;
+    background: radial-gradient(circle at 50% 0%, #fff0f4 0%, #ffcfdf 45%, #d9678c 100%);
+  }
+  .gifts-scene.show{ display:flex; }
+
+  .continue-wrap{
+    margin-top: 34px;
+  }
+  .continue-btn{
+    background: #fff;
+    color: var(--rose-deep);
+    font-weight:600;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 34px;
+    font-size: 15px;
+    cursor:pointer;
+    box-shadow: 0 10px 24px rgba(122,31,61,0.35);
+    animation: bob 1.8s ease-in-out infinite;
+  }
+  @keyframes bob{
+    0%,100%{ transform: translateY(0); }
+    50%{ transform: translateY(-6px); }
+  }
+
+  .gifts-title{
+    font-family:'Playfair Display', serif;
+    font-style: italic;
+    font-weight:700;
+    font-size: clamp(26px, 5vw, 38px);
+    color: var(--rose-deep);
+    margin-bottom: 6px;
+  }
+  .gifts-sub{
+    font-size:14px;
+    color:#a34a63;
+    margin-bottom: 40px;
+  }
+
+  .gift-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 30px 24px;
+    max-width: 540px;
+    width:100%;
+  }
+
+  .gift-box{
+    --box-color: #ff9db8;
+    --ribbon-color: #ffe14d;
+    position:relative;
+    cursor:pointer;
+    padding-top: 18px;
+    animation: wiggle 3.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.3s);
+    transition: transform .2s ease, opacity .35s ease;
+  }
+  .gift-box:hover{ animation-play-state: paused; transform: translateY(-6px) scale(1.06) rotate(0deg) !important; }
+  .gift-box:active{ transform: scale(0.94) !important; }
+
+  @keyframes wiggle{
+    0%, 100%{ transform: rotate(-2deg); }
+    50%{ transform: rotate(2deg); }
+  }
+
+  .box-lid{
+    position:relative;
+    height: 26px;
+    background: var(--box-color);
+    border-radius: 10px 10px 4px 4px;
+    box-shadow: 0 4px 8px rgba(122,31,61,0.25);
+    z-index:2;
+  }
+  .box-lid::before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:0;
+    transform: translateX(-50%);
+    width: 20%;
+    height: 100%;
+    background: var(--ribbon-color);
+  }
+  .box-bow{
+    position:absolute;
+    top: -13px;
+    left:50%;
+    transform: translateX(-50%);
+    font-size: 22px;
+    z-index:3;
+    filter: drop-shadow(0 2px 3px rgba(122,31,61,0.3));
+  }
+
+  .box-body{
+    position:relative;
+    height: 78px;
+    background: linear-gradient(160deg, var(--box-color), color-mix(in srgb, var(--box-color) 70%, #7a1f3d));
+    border-radius: 4px 4px 16px 16px;
+    box-shadow: 0 14px 26px rgba(122,31,61,0.3), inset 0 -8px 14px rgba(0,0,0,0.08);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+  .box-body::before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:0;
+    transform: translateX(-50%);
+    width: 20%;
+    height: 100%;
+    background: var(--ribbon-color);
+    opacity:0.9;
+  }
+  .box-emoji{
+    position:relative;
+    z-index:2;
+    font-size: 30px;
+  }
+
+  .gift-label{
+    display:block;
+    font-family:'Poppins', sans-serif;
+    font-size: 11.5px;
+    font-weight:600;
+    color: var(--rose-deep);
+    margin-top: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  .gift-box.opened{
+    opacity: 0.4;
+    pointer-events:none;
+    animation:none;
+    transform: scale(0.9) !important;
+  }
+  .gift-box.opened .box-body{
+    background: linear-gradient(160deg, #f3d9e1, #e3b8c6);
+  }
+  .gift-box.pop{
+    animation: popOpen .45s ease !important;
+  }
+  @keyframes popOpen{
+    0%{ transform: scale(1) rotate(0deg); }
+    35%{ transform: scale(1.28) rotate(-6deg); }
+    60%{ transform: scale(0.95) rotate(4deg); }
+    100%{ transform: scale(0.9) rotate(0deg); }
+  }
+
+  /* note modal */
+  .note-overlay{
+    position:fixed;
+    inset:0;
+    background: rgba(58, 18, 32, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 10;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding: 24px;
+  }
+  .note-overlay.show{ display:flex; }
+
+  .note-card{
+    background: #fffaf8;
+    border-radius: 24px;
+    max-width: 420px;
+    width: 100%;
+    padding: 40px 30px;
+    text-align:center;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.4);
+    position:relative;
+    animation: popIn .35s ease;
+  }
+  @keyframes popIn{
+    from{ transform: scale(0.85); opacity:0; }
+    to{ transform: scale(1); opacity:1; }
+  }
+  .note-icon{ font-size: 30px; margin-bottom: 14px; }
+  .note-text{
+    font-family:'Playfair Display', serif;
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--rose-deep);
+    margin-bottom: 18px;
+  }
+  .note-text b{ font-style: normal; }
+  .note-en{
+    font-family:'Poppins', sans-serif;
+    font-size: 13.5px;
+    color: #a06073;
+    line-height:1.6;
+  }
+  .note-close{
+    margin-top: 22px;
+    background: linear-gradient(135deg, var(--rose-mid), var(--rose-deep));
+    color:#fff;
+    border:none;
+    border-radius:50px;
+    padding: 10px 28px;
+    font-weight:600;
+    font-size: 13.5px;
+    cursor:pointer;
+  }
+
+  .final-note{
+    margin-top: 46px;
+    max-width: 480px;
+    font-family:'Playfair Display', serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--rose-deep);
+    line-height: 1.7;
+    display:none;
+  }
+  .final-note.show{ display:block; animation: popIn .5s ease; }
+</style>
+</head>
+<body>
+
+<div class="bg-hearts" id="bgHearts"></div>
+
+<div class="stage">
+  <div class="card" id="card">
+    <div class="eyebrow">A Little Question</div>
+    <div class="headline">You are mine.<br>Say it back? 🥺</div>
+    <div class="sub">Ayesha, mera dil sirf tera hai. Bata do na&hellip;</div>
+    <div class="btn-row" id="btnRow">
+      <button id="yesBtn">Yes 💗</button>
+      <button id="noBtn">No</button>
+    </div>
+    <div class="hint">psst… "No" is a little shy 🙈</div>
+  </div>
+</div>
+
+<div class="celebration" id="celebration">
+  <div class="big-heart">❤️</div>
+  <div class="love-text">I Love you soo Much, Ayesha</div>
+  <div class="love-sub">Tu meri hai, hamesha ke liye ✨</div>
+  <div class="emoji-row">💍 💕 🌹 😍 💖</div>
+  <div class="continue-wrap">
+    <button class="continue-btn" id="continueBtn">Ek surprise hai tere liye 🎁</button>
+  </div>
+</div>
+
+<div class="gifts-scene" id="giftsScene">
+  <div class="gifts-title">Kuch tohfe, sirf tere liye</div>
+  <div class="gifts-sub">Har box mein ek chota sa note hai — sab khol lena 🎀</div>
+  <div class="gift-grid" id="giftGrid"></div>
+  <div class="final-note" id="finalNote">
+    Sab notes padh liye tumne… ab bas itna samajh lo,<br>
+    <b>tum mera sabse pyara faisla ho, Ayesha.</b><br><br>
+    I love you, today and every day. 💍❤️
+  </div>
+</div>
+
+<div class="note-overlay" id="noteOverlay">
+  <div class="note-card">
+    <div class="note-icon" id="noteIcon">💌</div>
+    <div class="note-text" id="noteTextUrdu"></div>
+    <div class="note-en" id="noteTextEn"></div>
+    <button class="note-close" id="noteClose">Close 🤍</button>
+  </div>
+</div>
+
+<div class="burst" id="burst"></div>
+
+<script>
+  // ambient floating hearts
+  const bgHearts = document.getElementById('bgHearts');
+  const heartEmojis = ['❤️','💕','💖','🌹','💗'];
+  for(let i=0;i<22;i++){
+    const h = document.createElement('div');
+    h.className = 'bg-heart';
+    h.textContent = heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+    h.style.left = Math.random()*100 + 'vw';
+    h.style.fontSize = (14 + Math.random()*20) + 'px';
+    h.style.animationDuration = (7 + Math.random()*8) + 's';
+    h.style.animationDelay = (Math.random()*8) + 's';
+    bgHearts.appendChild(h);
+  }
+
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  const card = document.getElementById('card');
+  const celebration = document.getElementById('celebration');
+  const burst = document.getElementById('burst');
+
+  function moveNoButton(){
+    const btnRect = noBtn.getBoundingClientRect();
+    const margin = 20;
+    const maxX = window.innerWidth - btnRect.width - margin;
+    const maxY = window.innerHeight - btnRect.height - margin;
+    const newX = Math.max(margin, Math.random() * maxX);
+    const newY = Math.max(margin, Math.random() * maxY);
+
+    if(!noBtn.classList.contains('escaped')){
+      noBtn.classList.add('escaped');
+    }
+    noBtn.style.left = newX + 'px';
+    noBtn.style.top = newY + 'px';
+  }
+
+  // desktop: dodge on hover; mobile: dodge on touch
+  noBtn.addEventListener('mouseenter', moveNoButton);
+  noBtn.addEventListener('touchstart', function(e){
+    e.preventDefault();
+    moveNoButton();
+  }, {passive:false});
+  noBtn.addEventListener('click', function(e){
+    e.preventDefault();
+    moveNoButton();
+  });
+
+  function fireBurst(){
+    const emojis = ['❤️','💖','💕','🌹','✨','💗','😍'];
+    for(let i=0;i<45;i++){
+      const s = document.createElement('span');
+      s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      s.style.left = Math.random()*100 + 'vw';
+      s.style.fontSize = (16 + Math.random()*22) + 'px';
+      s.style.animationDuration = (2.5 + Math.random()*2.5) + 's';
+      s.style.animationDelay = (Math.random()*1.2) + 's';
+      burst.appendChild(s);
+      setTimeout(()=> s.remove(), 6000);
+    }
+  }
+
+  yesBtn.addEventListener('click', function(){
+    card.classList.add('hidden');
+    celebration.classList.add('show');
+    fireBurst();
+    setInterval(fireBurst, 2200);
+  });
+
+  // ---------- GIFTS SCENE ----------
+  const gifts = [
+    {
+      emoji: '💍',
+      label: 'Promise',
+      urdu: 'Ayesha, main tumse waada karta hoon ke chahe kuch bhi ho jaye, tumhara haath kabhi nahi chhodunga.',
+      en: 'A little promise: no matter what happens, I\'m holding on to you.'
+    },
+    {
+      emoji: '🌹',
+      label: 'For You',
+      urdu: 'Tum meri sabse pyari aadat ho, jise main kabhi chhodna nahi chahta.',
+      en: 'You\'re my favorite habit — the one I never want to break.'
+    },
+    {
+      emoji: '✨',
+      label: 'Wish',
+      urdu: 'Meri har dua mein tumhari khushi shamil hai, mere paas jitni bhi khushiyan hain sab tumhari.',
+      en: 'Every wish I make somehow has your name in it.'
+    },
+    {
+      emoji: '📖',
+      label: 'Story',
+      urdu: 'Hamari kahani abhi shuru hui hai, aur mujhe yaqeen hai ye sabse khoobsurat kahani banegi.',
+      en: 'Our story just started, and I already know it\'s going to be the best one.'
+    },
+    {
+      emoji: '🎶',
+      label: 'Note',
+      urdu: 'Jab bhi tumhara naam sunta hoon, dil thoda zyada zor se dhadakta hai.',
+      en: 'Every time I hear your name, my heart skips a little beat.'
+    },
+    {
+      emoji: '🏡',
+      label: 'Future',
+      urdu: 'Mujhe tumhare saath ek chota sa pyara sa ghar aur bohat saari yaadein banani hain.',
+      en: 'I want a little home and a lifetime of memories, with you.'
+    }
+  ];
+
+  const giftGrid = document.getElementById('giftGrid');
+  let openedCount = 0;
+
+  const boxColors = [
+    { box: '#ff9db8', ribbon: '#ffe14d' },
+    { box: '#c084e0', ribbon: '#ffd9e3' },
+    { box: '#ffb56b', ribbon: '#fff4d6' },
+    { box: '#7fd6c2', ribbon: '#ffe9f0' },
+    { box: '#ff8fa3', ribbon: '#c7f0ff' },
+    { box: '#f6a6d0', ribbon: '#fff0b3' }
+  ];
+
+  gifts.forEach((gift, idx) => {
+    const colors = boxColors[idx % boxColors.length];
+    const box = document.createElement('div');
+    box.className = 'gift-box';
+    box.style.setProperty('--i', idx);
+    box.style.setProperty('--box-color', colors.box);
+    box.style.setProperty('--ribbon-color', colors.ribbon);
+    box.innerHTML = `
+      <div class="box-bow">🎀</div>
+      <div class="box-lid"></div>
+      <div class="box-body"><span class="box-emoji">🎁</span></div>
+      <span class="gift-label">${gift.label}</span>
+    `;
+    box.addEventListener('click', () => {
+      if(box.classList.contains('opened')) return;
+      box.classList.add('pop');
+      setTimeout(() => {
+        box.classList.remove('pop');
+        box.classList.add('opened');
+        box.querySelector('.box-emoji').textContent = gift.emoji;
+        box.querySelector('.gift-label').textContent = 'Opened';
+      }, 420);
+      openedCount++;
+      showNote(gift);
+      if(openedCount === gifts.length){
+        setTimeout(() => {
+          document.getElementById('finalNote').classList.add('show');
+          fireBurst();
+        }, 800);
+      }
+    });
+    giftGrid.appendChild(box);
+  });
+
+  const noteOverlay = document.getElementById('noteOverlay');
+  const noteIcon = document.getElementById('noteIcon');
+  const noteTextUrdu = document.getElementById('noteTextUrdu');
+  const noteTextEn = document.getElementById('noteTextEn');
+
+  function showNote(gift){
+    noteIcon.textContent = gift.emoji;
+    noteTextUrdu.textContent = gift.urdu;
+    noteTextEn.textContent = gift.en;
+    noteOverlay.classList.add('show');
+  }
+
+  document.getElementById('noteClose').addEventListener('click', () => {
+    noteOverlay.classList.remove('show');
+  });
+  noteOverlay.addEventListener('click', (e) => {
+    if(e.target === noteOverlay) noteOverlay.classList.remove('show');
+  });
+
+  document.getElementById('continueBtn').addEventListener('click', () => {
+    celebration.classList.remove('show');
+    document.getElementById('giftsScene').classList.add('show');
+  });
+</script>
+
+</body>
+</html>
